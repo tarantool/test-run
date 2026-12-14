@@ -13,29 +13,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12']
-        tarantool-version: ['2.10', '2.11']
+        python-version: ['3.10', '3.11', '3.12']
+        tarantool-version: ['2.11']
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 1
         submodules: recursive
     - name: set up Tarantool ${{ matrix.tarantool-version }}
-      uses: tarantool/setup-tarantool@v2
+      uses: tarantool/setup-tarantool@v4
       with:
         tarantool-version: ${{ matrix.tarantool-version }}
+        tt-version: 'any'
     - name: set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
     - name: display python version
       run: python -c "import sys; print(sys.version)"
-    - name: setup tt
-      run: |
-        curl -L https://tarantool.io/release/2/installer.sh | sudo bash
-        sudo apt install -y tt
-        tt version
     - name: setup dependencies
       run: |
         tt rocks install luatest
@@ -56,12 +52,12 @@ jobs:
       run: |
         make test_integration
     - name: code coverage
-      if: ${{ matrix.python-version == '3.8' && matrix.tarantool-version == '2.10' }}
+      if: ${{ matrix.python-version == '3.10' && matrix.tarantool-version == '2.11' }}
       run: |
-       pip install coveralls==3.*
+       pip install coveralls==4.*
        make coverage
     - name: upload coverage data to coveralls.io
-      if: ${{ matrix.python-version == '3.8' && matrix.tarantool-version == '2.10' }}
+      if: ${{ matrix.python-version == '3.10' && matrix.tarantool-version == '2.11' }}
       run: coveralls --service=github
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
